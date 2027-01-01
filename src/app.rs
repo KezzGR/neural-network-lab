@@ -107,17 +107,30 @@ impl App {
                 CentralPanel::default().show(root, |ui| {
                     let samples = simulation::simulate(&mut self.lif, &self.pulse, 0.1, 200.0);
 
-                    let points: PlotPoints<'_> = samples
+                    let membrane_potential_points: PlotPoints<'_> = samples
                         .iter()
                         .map(|sample| [sample.t as f64, sample.v_m as f64])
                         .collect();
 
-                    let line = Line::new("Membran potential", points);
+                    let current_ext_points: PlotPoints<'_> = samples
+                        .iter()
+                        .map(|sample| [sample.t as f64, sample.i_ext as f64])
+                        .collect();
 
-                    Plot::new("membrane_plot").show(ui, |plot_ui| {
-                        plot_ui.line(line);
+                    let membrane_potential_line =
+                        Line::new("Membrane potential", membrane_potential_points);
+                    let current_ext_line = Line::new("Membrane potential", current_ext_points);
 
-                        plot_ui.hline(HLine::new("Threshold", self.lif.v_th));
+                    Plot::new("membrane_plot")
+                        .height(ui.available_size().y / 2.0)
+                        .show(ui, |plot_ui| {
+                            plot_ui.line(membrane_potential_line);
+
+                            plot_ui.hline(HLine::new("Threshold", self.lif.v_th));
+                        });
+
+                    Plot::new("current_plot").show(ui, |plot_ui| {
+                        plot_ui.line(current_ext_line);
                     });
                 });
             }
