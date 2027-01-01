@@ -1,6 +1,8 @@
 use eframe::egui::{CentralPanel, Panel, Slider, Ui};
 use snn::lif::LifNeuron;
 
+use crate::pulse::Pulse;
+
 #[derive(PartialEq)]
 enum Tab {
     Perceptron,
@@ -10,6 +12,7 @@ enum Tab {
 pub struct App {
     active_tab: Tab,
     lif: LifNeuron,
+    pulse: Pulse,
 }
 
 impl App {
@@ -23,6 +26,11 @@ impl App {
                 tau_m: 20.0,
                 v_th: -60.0,
                 v_reset: -70.0,
+            },
+            pulse: Pulse {
+                amplitude: 0.2,
+                duration: 5.0,
+                period: 10.0,
             },
         }
     }
@@ -72,6 +80,26 @@ impl App {
                         Slider::new(&mut self.lif.v_reset, -100.0..=-40.0)
                             .text("V_reset")
                             .suffix(" mV"),
+                    );
+
+                    ui.separator();
+
+                    ui.add(
+                        Slider::new(&mut self.pulse.amplitude, 0.0..=1.0)
+                            .text("Amplitude")
+                            .suffix(" nA"),
+                    );
+
+                    ui.add(
+                        Slider::new(&mut self.pulse.duration, 0.0..=self.pulse.period)
+                            .text("Duration")
+                            .suffix(" ms"),
+                    );
+
+                    ui.add(
+                        Slider::new(&mut self.pulse.period, 1.0..=100.0)
+                            .text("Period")
+                            .suffix(" ms"),
                     );
                 });
 

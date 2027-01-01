@@ -2,6 +2,7 @@ use crate::app::App;
 
 mod app;
 mod neuron;
+mod pulse;
 
 fn main() -> eframe::Result {
     let mut app = App::new();
