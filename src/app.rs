@@ -1,5 +1,5 @@
 use eframe::egui::{CentralPanel, Panel, Slider, Ui};
-use egui_plot::{HLine, Line, Plot, PlotPoints};
+use egui_plot::{HLine, Line, Plot, PlotPoints, VLine};
 use snn::lif::LifNeuron;
 
 use crate::{pulse::Pulse, simulation};
@@ -105,6 +105,8 @@ impl App {
                 });
 
                 CentralPanel::default().show(root, |ui| {
+                    let height = ui.available_height();
+
                     let samples = simulation::simulate(&mut self.lif, &self.pulse, 0.1, 200.0);
 
                     let membrane_potential_points: PlotPoints<'_> = samples
@@ -112,25 +114,33 @@ impl App {
                         .map(|sample| [sample.t as f64, sample.v_m as f64])
                         .collect();
 
-                    let current_ext_points: PlotPoints<'_> = samples
+                    let input_current_points: PlotPoints<'_> = samples
                         .iter()
                         .map(|sample| [sample.t as f64, sample.i_ext as f64])
                         .collect();
 
                     let membrane_potential_line =
                         Line::new("Membrane potential", membrane_potential_points);
-                    let current_ext_line = Line::new("Membrane potential", current_ext_points);
+                    let input_current_line = Line::new("Input current", input_current_points);
 
                     Plot::new("membrane_plot")
-                        .height(ui.available_size().y / 2.0)
+                        .height(height / 2.0)
                         .show(ui, |plot_ui| {
                             plot_ui.line(membrane_potential_line);
 
                             plot_ui.hline(HLine::new("Threshold", self.lif.v_th));
                         });
 
-                    Plot::new("current_plot").show(ui, |plot_ui| {
-                        plot_ui.line(current_ext_line);
+                    Plot::new("current_plot")
+                        .height(height / 4.0)
+                        .show(ui, |plot_ui| {
+                            plot_ui.line(input_current_line);
+                        });
+
+                    Plot::new("spikes_plot").show(ui, |plot_ui| {
+                        for sample in samples.iter().filter(|sample| sample.spike) {
+                            plot_ui.vline(VLine::new("Spike", sample.t));
+                        }
                     });
                 });
             }
