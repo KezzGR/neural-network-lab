@@ -143,6 +143,8 @@ impl App {
                         .y_axis_min_width(50.0)
                         .include_x(0.0)
                         .include_x(200.0)
+                        .include_y(0.0)
+                        .include_y(self.pulse.amplitude.max(0.01))
                         .show(ui, |plot_ui| {
                             plot_ui.line(input_current_line);
                         });
