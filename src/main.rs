@@ -1,8 +1,11 @@
-use crate::app::App;
+use snn::lif::LifNeuron;
+
+use crate::{app::App, pulse::Pulse, simulation::Sample};
 
 mod app;
 mod neuron;
 mod pulse;
+mod simulation;
 
 fn main() -> eframe::Result {
     let mut app = App::new();
