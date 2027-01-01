@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 eframe = "0.36.2"
+snn = { version = "0.1.0", path = "../../../Projects/snn" }

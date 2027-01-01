@@ -1,4 +1,5 @@
-use eframe::egui::{CentralPanel, Panel, Ui};
+use eframe::egui::{CentralPanel, Panel, Slider, Ui};
+use snn::lif::LifNeuron;
 
 #[derive(PartialEq)]
 enum Tab {
@@ -8,12 +9,21 @@ enum Tab {
 
 pub struct App {
     active_tab: Tab,
+    lif: LifNeuron,
 }
 
 impl App {
     pub fn new() -> Self {
         Self {
             active_tab: Tab::Perceptron,
+            lif: LifNeuron {
+                v_m: -70.0,
+                v_rest: -70.0,
+                r_m: 100.0,
+                tau_m: 20.0,
+                v_th: -60.0,
+                v_reset: -70.0,
+            },
         }
     }
 
@@ -33,6 +43,38 @@ impl App {
             }
 
             Tab::Lif => {
+                Panel::right("controls").show(root, |ui| {
+                    ui.add(
+                        Slider::new(&mut self.lif.v_rest, -100.0..=-40.0)
+                            .text("V_rest")
+                            .suffix(" mV"),
+                    );
+
+                    ui.add(
+                        Slider::new(&mut self.lif.r_m, 1.0..=500.0)
+                            .text("R_m")
+                            .suffix(" MOhm"),
+                    );
+
+                    ui.add(
+                        Slider::new(&mut self.lif.tau_m, 1.0..=100.0)
+                            .text("TAU_m")
+                            .suffix(" ms"),
+                    );
+
+                    ui.add(
+                        Slider::new(&mut self.lif.v_th, -80.0..=-20.0)
+                            .text("V_th")
+                            .suffix(" mV"),
+                    );
+
+                    ui.add(
+                        Slider::new(&mut self.lif.v_reset, -100.0..=-40.0)
+                            .text("V_reset")
+                            .suffix(" mV"),
+                    );
+                });
+
                 CentralPanel::default().show(root, |ui| {
                     ui.heading("Visualization Lif");
                 });
