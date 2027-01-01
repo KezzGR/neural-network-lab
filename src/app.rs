@@ -1,4 +1,4 @@
-use eframe::egui::{CentralPanel, Panel, Slider, Ui};
+use eframe::egui::{CentralPanel, Id, Panel, Slider, Ui};
 use egui_plot::{HLine, Line, Plot, PlotPoints, VLine};
 use snn::lif::LifNeuron;
 
@@ -123,25 +123,40 @@ impl App {
                         Line::new("Membrane potential", membrane_potential_points);
                     let input_current_line = Line::new("Input current", input_current_points);
 
-                    Plot::new("membrane_plot")
+                    let time_axis = Id::unique("time_axis");
+
+                    Plot::new("membrane_potential_plot")
                         .height(height / 2.0)
+                        .link_axis(time_axis, [true, false])
+                        .y_axis_min_width(50.0)
+                        .include_x(0.0)
+                        .include_x(200.0)
                         .show(ui, |plot_ui| {
                             plot_ui.line(membrane_potential_line);
 
                             plot_ui.hline(HLine::new("Threshold", self.lif.v_th));
                         });
 
-                    Plot::new("current_plot")
+                    Plot::new("input_current_plot")
                         .height(height / 4.0)
+                        .link_axis(time_axis, [true, false])
+                        .y_axis_min_width(50.0)
+                        .include_x(0.0)
+                        .include_x(200.0)
                         .show(ui, |plot_ui| {
                             plot_ui.line(input_current_line);
                         });
 
-                    Plot::new("spikes_plot").show(ui, |plot_ui| {
-                        for sample in samples.iter().filter(|sample| sample.spike) {
-                            plot_ui.vline(VLine::new("Spike", sample.t));
-                        }
-                    });
+                    Plot::new("spikes_plot")
+                        .link_axis(time_axis, [true, false])
+                        .y_axis_min_width(50.0)
+                        .include_x(0.0)
+                        .include_x(200.0)
+                        .show(ui, |plot_ui| {
+                            for sample in samples.iter().filter(|sample| sample.spike) {
+                                plot_ui.vline(VLine::new("Spike", sample.t));
+                            }
+                        });
                 });
             }
         }
