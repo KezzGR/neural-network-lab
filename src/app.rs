@@ -1,7 +1,8 @@
 use eframe::egui::{CentralPanel, Panel, Slider, Ui};
+use egui_plot::{HLine, Line, Plot, PlotPoints};
 use snn::lif::LifNeuron;
 
-use crate::pulse::Pulse;
+use crate::{pulse::Pulse, simulation};
 
 #[derive(PartialEq)]
 enum Tab {
@@ -104,7 +105,20 @@ impl App {
                 });
 
                 CentralPanel::default().show(root, |ui| {
-                    ui.heading("Visualization Lif");
+                    let samples = simulation::simulate(&mut self.lif, &self.pulse, 0.1, 200.0);
+
+                    let points: PlotPoints<'_> = samples
+                        .iter()
+                        .map(|sample| [sample.t as f64, sample.v_m as f64])
+                        .collect();
+
+                    let line = Line::new("Membran potential", points);
+
+                    Plot::new("membrane_plot").show(ui, |plot_ui| {
+                        plot_ui.line(line);
+
+                        plot_ui.hline(HLine::new("Threshold", self.lif.v_th));
+                    });
                 });
             }
         }

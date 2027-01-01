@@ -4,5 +4,6 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-eframe = "0.36.2"
+eframe = "0.38.1"
+egui_plot = "0.39.0"
 snn = { version = "0.1.0", path = "../../../Projects/snn" }

@@ -1,6 +1,4 @@
-use snn::lif::LifNeuron;
-
-use crate::{app::App, pulse::Pulse, simulation::Sample};
+use crate::app::App;
 
 mod app;
 mod neuron;
