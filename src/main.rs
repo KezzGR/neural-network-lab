@@ -1,12 +1,16 @@
+use crate::app::App;
+
+mod app;
 mod neuron;
-mod ui;
 
 fn main() -> eframe::Result {
+    let mut app = App::new();
+
     eframe::run_ui_native(
         "Neural Network Lab",
         eframe::NativeOptions::default(),
         move |root, _frame| {
-            ui::show(root);
+            app.show(root);
         },
     )
 }
